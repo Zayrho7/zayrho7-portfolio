@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Zayrho7 — Roblox Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0c;--bg1:#111;--bg2:#161616;--bg3:#1c1c1c;
+  --white:#f0ece4;--dim:#666;--dim2:#3a3a3a;--accent:#d4c5a9;--hi:#fff;
+  --discord:#5865F2;--discord-dark:#4752c4;
+  --green:#7aff9a;--yellow:#f5c842;--red:#e05555;
+  --sans:'Space Grotesk',sans-serif;--mono:'Space Mono',monospace;
+  --border:1px solid rgba(255,255,255,0.07);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--sans);overflow-x:hidden;line-height:1.6}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--dim2)}
+
+/* ═══════════════════════════════════════
+   AUTH GATE
+═══════════════════════════════════════ */
+#auth-gate{
+  position:fixed;inset:0;z-index:1000;
+  background:#0c0c0c;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+#auth-gate.out{animation:gateOut .5s cubic-bezier(.4,0,1,1) forwards}
+@keyframes gateOut{to{opacity:0;transform:translateY(-30px);pointer-events:none}}
+
+.auth-grid-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    repeating-linear-gradient(90deg,rgba(88,101,242,.04) 0,rgba(88,101,242,.04) 1px,transparent 1px,transparent calc(100%/12)),
+    repeating-linear-gradient(0deg,rgba(88,101,242,.02) 0,rgba(88,101,242,.02) 1px,transparent 1px,transparent 80px);
+}
+.auth-glow{
+  position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);
+  width:700px;height:700px;pointer-events:none;
+  background:radial-gradient(circle,rgba(88,101,242,.1) 0%,transparent 65%);
+}
+
+/* Les 3 "pages" de l'auth gate */
+.auth-screen{display:none;animation:screenIn .35s cubic-bezier(.22,1,.36,1)}
+.auth-screen.active{display:block}
+@keyframes screenIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+.auth-box{
+  position:relative;z-index:1;
+  background:var(--bg2);border:var(--border);border-radius:8px;
+  padding:48px 44px;width:100%;max-width:460px;
+  animation:boxIn .55s cubic-bezier(.22,1,.36,1);
+}
+@keyframes boxIn{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+
+.auth-logo-line{
+  font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--dim2);
+  display:flex;align-items:center;gap:10px;margin-bottom:36px;
+}
+.auth-logo-line::before,.auth-logo-line::after{content:'';flex:1;height:1px;background:var(--dim2)}
+
+/* Icône Discord */
+.auth-discord-icon{
+  width:68px;height:68px;border-radius:50%;margin:0 auto 24px;
+  background:linear-gradient(135deg,#5865F2,#7289da);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 32px rgba(88,101,242,.25);
+}
+.auth-discord-icon svg{width:34px;height:34px;fill:#fff}
+
+.auth-h1{font-size:26px;font-weight:700;letter-spacing:-.03em;color:var(--hi);text-align:center;margin-bottom:10px;line-height:1.2}
+.auth-sub{font-size:14px;color:var(--dim);text-align:center;line-height:1.7;font-weight:300;margin-bottom:32px}
+
+/* Bouton Discord */
+.btn-discord{
+  width:100%;background:var(--discord);color:#fff;border:none;border-radius:6px;
+  padding:15px 24px;font-family:var(--sans);font-size:15px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;
+  transition:background .2s,transform .15s,box-shadow .2s;
+  box-shadow:0 4px 20px rgba(88,101,242,.3);margin-bottom:14px;letter-spacing:-.01em;
+}
+.btn-discord:hover{background:var(--discord-dark);transform:translateY(-1px);box-shadow:0 8px 28px rgba(88,101,242,.4)}
+.btn-discord:active{transform:none}
+.btn-discord svg{width:20px;height:20px;fill:#fff;flex-shrink:0}
+.btn-discord:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+.auth-or{text-align:center;font-family:var(--mono);font-size:10px;color:var(--dim2);letter-spacing:.15em;margin-bottom:14px}
+.btn-guest{
+  width:100%;background:transparent;border:var(--border);color:var(--dim);
+  border-radius:4px;padding:11px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.1em;cursor:pointer;transition:all .2s;
+}
+.btn-guest:hover{color:var(--white);border-color:rgba(255,255,255,.2)}
+
+/* Bloc infos permissions */
+.auth-perms{
+  margin-top:28px;padding:18px 20px;background:var(--bg3);
+  border-radius:4px;border:var(--border);
+}
+.auth-perms-title{font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--dim2);margin-bottom:10px}
+.auth-perm-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.auth-perm-row:last-child{margin-bottom:0}
+.perm-check{font-size:12px;color:var(--green);flex-shrink:0;margin-top:1px}
+.perm-cross{font-size:12px;color:var(--red);flex-shrink:0;margin-top:1px}
+.auth-perm-row span{font-size:12px;color:var(--dim);line-height:1.4}
+
+/* Bloc sécurité */
+.auth-security{
+  margin-top:16px;padding:14px 16px;
+  background:rgba(245,200,66,.04);border:1px solid rgba(245,200,66,.15);border-radius:4px;
+}
+.auth-security p{font-family:var(--mono);font-size:9px;color:#f5c842;letter-spacing:.08em;line-height:1.7}
+.auth-security strong{color:#f5c842}
+
+/* Page vérification code */
+.verify-icon{
+  width:64px;height:64px;border-radius:50%;margin:0 auto 24px;
+  background:rgba(122,255,154,.08);border:1px solid rgba(122,255,154,.2);
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+}
+.code-input-wrap{display:flex;gap:8px;justify-content:center;margin:28px 0}
+.code-digit{
+  width:48px;height:60px;background:var(--bg3);border:var(--border);
+  border-radius:4px;font-family:var(--mono);font-size:24px;font-weight:700;
+  color:var(--hi);text-align:center;outline:none;transition:border-color .2s;
+  caret-color:transparent;
+}
+.code-digit:focus{border-color:rgba(88,101,242,.6);box-shadow:0 0 0 3px rgba(88,101,242,.1)}
+.code-digit.filled{border-color:rgba(122,255,154,.3)}
+.verify-meta{font-family:var(--mono);font-size:10px;color:var(--dim2);text-align:center;letter-spacing:.1em;margin-bottom:20px}
+.verify-email-to{font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center;margin-bottom:24px;letter-spacing:.06em}
+.verify-email-to strong{color:var(--white)}
+.verify-resend{
+  background:transparent;border:none;font-family:var(--mono);font-size:10px;
+  color:var(--dim2);cursor:pointer;letter-spacing:.1em;transition:color .2s;
+  display:block;margin:12px auto 0;text-align:center;
+}
+.verify-resend:hover{color:var(--white)}
+.verify-resend:disabled{opacity:.4;cursor:not-allowed}
+.verify-back{
+  background:transparent;border:none;font-family:var(--mono);font-size:10px;
+  color:var(--dim2);cursor:pointer;letter-spacing:.1em;transition:color .2s;
+  display:flex;align-items:center;gap:6px;margin:16px auto 0;
+}
+.verify-back:hover{color:var(--white)}
+
+.auth-error{
+  background:rgba(220,60,60,.08);border:1px solid rgba(220,60,60,.25);
+  border-radius:4px;padding:12px 16px;margin-bottom:16px;
+  font-family:var(--mono);font-size:11px;color:var(--red);
+  letter-spacing:.06em;line-height:1.5;display:none;
+}
+.auth-error.show{display:block}
+
+/* Page succès */
+.success-icon{
+  width:72px;height:72px;border-radius:50%;margin:0 auto 24px;
+  background:rgba(122,255,154,.1);border:2px solid rgba(122,255,154,.3);
+  display:flex;align-items:center;justify-content:center;font-size:32px;
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.success-avatar{
+  width:52px;height:52px;border-radius:50%;border:2px solid rgba(88,101,242,.4);
+  display:block;margin:0 auto 12px;
+}
+.success-username{font-size:22px;font-weight:700;letter-spacing:-.02em;text-align:center;color:var(--hi);margin-bottom:4px}
+.success-tag{font-family:var(--mono);font-size:10px;color:var(--discord);text-align:center;letter-spacing:.1em;margin-bottom:24px}
+.success-msg{font-size:14px;color:var(--dim);text-align:center;line-height:1.7;margin-bottom:28px}
+.btn-enter{
+  width:100%;background:var(--green);color:#0c0c0c;border:none;border-radius:4px;
+  padding:14px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  font-weight:700;cursor:pointer;transition:background .2s,transform .15s;
+}
+.btn-enter:hover{background:#5adf7a;transform:translateY(-1px)}
+
+/* Loading spinner */
+.auth-loading{display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 0}
+.spinner{width:32px;height:32px;border:2px solid var(--dim2);border-top-color:var(--discord);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.auth-loading p{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 60px;height:60px;border-bottom:var(--border);background:rgba(12,12,12,0.95);backdrop-filter:blur(20px)}
+.nav-logo{font-family:var(--mono);font-size:13px;letter-spacing:.1em;color:var(--white);text-decoration:none;font-weight:700}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{font-size:12px;letter-spacing:.08em;color:var(--dim);text-decoration:none;transition:color .2s;font-weight:500}
+.nav-links a:hover{color:var(--white)}
+.controls{display:flex;gap:6px;align-items:center}
+.ctrl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:6px 12px;border:var(--border);background:transparent;color:var(--dim);cursor:pointer;border-radius:3px;transition:all .2s}
+.ctrl.on{background:var(--white);color:var(--bg);border-color:var(--white)}
+.ctrl:hover:not(.on){color:var(--white);border-color:rgba(255,255,255,0.2)}
+
+.fb-badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:4px 10px;border-radius:2px;border:var(--border);transition:all .4s}
+.fb-badge.connecting{color:var(--yellow);border-color:rgba(245,200,66,.3)}
+.fb-badge.live{color:var(--green);border-color:rgba(122,255,154,.3)}
+.fb-badge.error{color:var(--red);border-color:rgba(220,80,80,.3)}
+.fb-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.fb-badge.live .fb-dot,.fb-badge.connecting .fb-dot{animation:fbp 2s infinite}
+.fb-badge.connecting .fb-dot{animation-duration:.6s}
+@keyframes fbp{0%,100%{opacity:1}50%{opacity:.2}}
+
+.user-badge{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border:var(--border);border-radius:20px;background:var(--bg2);cursor:pointer;transition:all .2s}
+.user-badge:hover{border-color:rgba(255,255,255,.18);background:var(--bg3)}
+.user-avatar-img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid rgba(88,101,242,.4)}
+.user-avatar-fallback{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--discord),#7289da);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;color:#fff;font-weight:700;flex-shrink:0}
+.user-name{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--white)}
+.user-logout-hint{font-family:var(--mono);font-size:9px;color:var(--dim2);letter-spacing:.06em}
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:60px 60px 80px;position:relative;overflow:hidden}
+.hero-lines{position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0.02) 0,rgba(255,255,255,0.02) 1px,transparent 1px,transparent calc(100%/12));pointer-events:none}
+.hero-tag{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--dim);margin-bottom:32px;display:flex;align-items:center;gap:12px}
+.hero-tag::before{content:'';width:32px;height:1px;background:var(--dim)}
+.hero-h1{font-size:clamp(64px,10vw,140px);font-weight:700;line-height:.95;letter-spacing:-.04em;color:var(--hi);margin-bottom:40px}
+.hero-h1 em{font-style:normal;color:var(--dim)}
+.hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:32px}
+.hero-desc{max-width:440px;font-size:16px;color:var(--dim);line-height:1.75;font-weight:300}
+.hero-cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:14px 28px;border:var(--border);background:transparent;color:var(--white);cursor:pointer;border-radius:3px;transition:all .25s;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--white);color:var(--bg)}
+.btn-fill{background:var(--white);color:var(--bg);border-color:var(--white)}
+.btn-fill:hover{background:var(--accent);border-color:var(--accent)}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);border-top:var(--border);border-left:var(--border)}
+.stat-cell{padding:48px 40px;border-right:var(--border);border-bottom:var(--border)}
+.stat-num{font-size:clamp(36px,5vw,64px);font-weight:700;letter-spacing:-.04em;color:var(--hi);line-height:1}
+.stat-label{font-size:13px;color:var(--dim);margin-top:8px}
+
+.section{padding:120px 60px;max-width:1400px;margin:0 auto}
+.s-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--dim);display:flex;align-items:center;gap:10px;margin-bottom:48px}
+.s-eyebrow::after{content:'';flex:1;height:1px;background:var(--dim2);max-width:60px}
+.s-title{font-size:clamp(32px,4vw,52px);font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-bottom:16px}
+
+/* ═══════════════════════════════════════
+   SERVICES
+═══════════════════════════════════════ */
+.services-list{border-top:var(--border)}
+.svc-row{display:flex;align-items:center;justify-content:space-between;padding:32px 0;border-bottom:var(--border);gap:24px;transition:padding .25s;cursor:default}
+.svc-row:hover{padding:32px 16px}
+.svc-num{font-family:var(--mono);font-size:11px;color:var(--dim);min-width:36px}
+.svc-name{font-size:clamp(18px,2.5vw,26px);font-weight:500;letter-spacing:-.02em;flex:1}
+.svc-desc{font-size:13px;color:var(--dim);max-width:340px;line-height:1.6;text-align:right}
+.svc-arr{font-size:20px;color:var(--dim);transition:transform .2s,color .2s}
+.svc-row:hover .svc-arr{transform:translateX(6px);color:var(--white)}
+
+/* ═══════════════════════════════════════
+   GALLERY
+═══════════════════════════════════════ */
+.gallery-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:48px;flex-wrap:wrap;gap:16px}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px}
+.gitem{position:relative;aspect-ratio:16/10;overflow:hidden;cursor:pointer}
+.gitem img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.gitem:hover img{transform:scale(1.04)}
+.goverlay{position:absolute;inset:0;background:transparent;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;transition:background .3s}
+.gitem:hover .goverlay{background:rgba(0,0,0,.6)}
+.gov-text{opacity:0;transform:translateY(8px);transition:all .3s}
+.gitem:hover .gov-text{opacity:1;transform:none}
+.gov-title{font-size:15px;font-weight:600;color:#fff}
+.gov-tag{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.5);letter-spacing:.1em;margin-top:4px}
+.gallery-empty{grid-column:1/-1;padding:80px 0;text-align:center}
+.gallery-empty p{font-family:var(--mono);font-size:12px;color:var(--dim2)}
+
+/* ═══════════════════════════════════════
+   ADMIN
+═══════════════════════════════════════ */
+#admin-panel{display:none;margin-top:40px}
+.admin-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:var(--bg2);border:var(--border);border-radius:4px;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.admin-bar-left{display:flex;align-items:center;gap:12px}
+.admin-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.admin-label{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--dim)}
+.admin-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.admin-card{background:var(--bg2);border:var(--border);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.admin-card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--bg3)}
+.admin-card-empty{width:100%;aspect-ratio:16/10;background:var(--bg3);display:flex;align-items:center;justify-content:center}
+.admin-card-body{padding:16px;flex:1}
+.admin-card-title{font-size:14px;font-weight:600;color:var(--white);margin-bottom:4px}
+.admin-card-desc{font-size:12px;color:var(--dim);line-height:1.5}
+.admin-card-foot{padding:12px 16px;border-top:var(--border);display:flex;gap:8px;justify-content:flex-end}
+.edit-btn{font-family:var(--mono);font-size:10px;padding:6px 14px;border:var(--border);background:transparent;color:var(--dim);cursor:pointer;border-radius:3px;transition:all .2s}
+.edit-btn:hover{color:var(--white);border-color:rgba(255,255,255,.3)}
+.del-btn{font-family:var(--mono);font-size:10px;padding:6px 14px;border:1px solid rgba(220,60,60,.3);background:transparent;color:var(--red);cursor:pointer;border-radius:3px;transition:all .2s}
+.del-btn:hover{background:rgba(220,60,60,.15);border-color:var(--red)}
+
+/* ═══════════════════════════════════════
+   MODALS
+═══════════════════════════════════════ */
+.cmodal{display:none;position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:24px}
+.cmodal.open{display:flex}
+.cm-box{background:var(--bg2);border:var(--border);border-radius:6px;width:100%;max-width:520px;overflow:hidden;max-height:90vh;overflow-y:auto}
+.cm-head{padding:22px 28px;border-bottom:var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:1}
+.cm-head h3{font-family:var(--mono);font-size:12px;letter-spacing:.15em;color:var(--white)}
+.cm-close{background:transparent;border:none;color:var(--dim);cursor:pointer;font-size:18px;line-height:1;transition:color .2s}
+.cm-close:hover{color:var(--white)}
+.cm-body{padding:28px}
+.cm-drop{border:1px dashed var(--dim2);border-radius:4px;padding:36px 20px;text-align:center;cursor:pointer;transition:all .25s;margin-bottom:20px}
+.cm-drop.dragover{border-color:var(--white);background:var(--bg3)}
+.cm-drop.has-file{border-color:rgba(122,255,154,.4);background:rgba(122,255,154,.04)}
+.cm-drop-icon{font-size:24px;margin-bottom:8px;display:block;pointer-events:none}
+.cm-drop p{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em;pointer-events:none}
+.cm-drop small{font-size:11px;color:var(--dim2);display:block;margin-top:3px;pointer-events:none}
+.cm-preview{width:100%;border-radius:3px;margin-bottom:10px;max-height:150px;object-fit:cover;display:none}
+.cm-field{margin-bottom:14px}
+.cm-field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);margin-bottom:6px}
+.cm-field input,.cm-field textarea{width:100%;background:var(--bg3);border:var(--border);color:var(--white);font-family:var(--sans);font-size:14px;padding:10px 14px;border-radius:3px;outline:none;resize:none}
+.cm-field input:focus,.cm-field textarea:focus{border-color:rgba(255,255,255,.2)}
+.cm-foot{padding:18px 28px;border-top:var(--border);display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--bg2)}
+#cm-file{display:none}
+
+#admin-lock{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);align-items:center;justify-content:center}
+#admin-lock.open{display:flex}
+.lock-box{background:var(--bg2);border:var(--border);border-radius:4px;padding:40px;width:100%;max-width:360px;text-align:center}
+.lock-box h3{font-family:var(--mono);font-size:13px;letter-spacing:.15em;color:var(--dim);margin-bottom:24px}
+.lock-box input{width:100%;background:var(--bg3);border:var(--border);color:var(--white);font-family:var(--mono);font-size:16px;padding:12px 16px;border-radius:3px;outline:none;text-align:center;letter-spacing:.2em;margin-bottom:12px}
+.lock-box input:focus{border-color:rgba(255,255,255,.2)}
+.lock-err{font-family:var(--mono);font-size:11px;color:var(--red);margin-top:8px;display:none}
+
+/* ═══════════════════════════════════════
+   PRICING
+═══════════════════════════════════════ */
+.pricing-controls{display:flex;gap:6px;margin-bottom:48px}
+.pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);border:var(--border);background:rgba(255,255,255,.04);gap:1px}
+@media(max-width:1000px){.pricing-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){.pricing-grid{grid-template-columns:1fr}}
+.plan{background:var(--bg1);padding:40px 32px;display:flex;flex-direction:column;position:relative}
+.plan.pop{background:var(--bg2)}
+.pop-badge{position:absolute;top:0;left:32px;font-family:var(--mono);font-size:9px;letter-spacing:.15em;background:var(--white);color:var(--bg);padding:3px 10px;transform:translateY(-50%);border-radius:2px}
+.plan-name{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--dim);margin-bottom:28px}
+.plan-amount{font-size:clamp(36px,4vw,54px);font-weight:700;letter-spacing:-.04em;color:var(--hi);line-height:1;margin-bottom:4px;transition:color .25s,transform .25s}
+.plan-amount .cur{font-size:.42em;font-weight:400;color:var(--dim);vertical-align:super}
+.plan-amount.custom{font-size:clamp(22px,3vw,34px);line-height:1.2}
+.plan-sub{font-size:12px;color:var(--dim);letter-spacing:.04em;margin-bottom:32px;font-family:var(--mono)}
+.plan-sep{height:1px;background:rgba(255,255,255,.07);margin-bottom:28px}
+.plan-feats{list-style:none;display:flex;flex-direction:column;gap:12px;flex:1}
+.plan-feats li{font-size:14px;color:var(--dim);display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.plan-feats li.yes{color:var(--white)}
+.plan-feats li.yes::before{content:'↳';color:var(--dim);font-family:var(--mono);font-size:12px;margin-top:1px;flex-shrink:0}
+.plan-feats li.no::before{content:'–';color:var(--dim2);font-family:var(--mono);font-size:12px;flex-shrink:0}
+.plan-btn{margin-top:32px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;padding:13px;width:100%;border:var(--border);background:transparent;color:var(--dim);cursor:pointer;transition:all .2s;border-radius:3px}
+.plan-btn:hover,.plan-btn.hi{border-color:var(--white);color:var(--white)}
+.plan-btn.hi{background:var(--white);color:var(--bg)}
+.plan-btn.hi:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ═══════════════════════════════════════
+   REVIEWS
+═══════════════════════════════════════ */
+#reviews{background:var(--bg1)}
+.reviews-header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:48px}
+.reviews-avg{display:flex;align-items:baseline;gap:12px}
+.reviews-avg-num{font-size:clamp(40px,5vw,64px);font-weight:700;letter-spacing:-.04em;color:var(--hi)}
+.reviews-avg-stars{display:flex;gap:3px}
+.star{font-size:20px;color:var(--dim2);line-height:1}
+.star.on{color:var(--yellow)}
+.reviews-count{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em;margin-top:4px}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:40px}
+.review-card{background:var(--bg2);border:var(--border);border-radius:4px;padding:24px;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rc-info{display:flex;align-items:center;gap:10px}
+.rc-avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid rgba(88,101,242,.3);flex-shrink:0}
+.rc-avatar-fallback{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--discord),#7289da);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:#fff;font-weight:700;flex-shrink:0}
+.rc-name{font-size:14px;font-weight:600;color:var(--white)}
+.rc-discord-badge{font-family:var(--mono);font-size:9px;color:var(--discord);letter-spacing:.06em;display:flex;align-items:center;gap:4px;margin-top:2px}
+.rc-discord-badge svg{width:10px;height:10px;fill:var(--discord)}
+.rc-plan{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--dim);margin-top:1px}
+.rc-stars{display:flex;gap:2px}
+.rc-star{font-size:14px;color:var(--dim2)}
+.rc-star.on{color:var(--yellow)}
+.rc-text{font-size:14px;color:var(--dim);line-height:1.6}
+.rc-date{font-family:var(--mono);font-size:10px;color:var(--dim2);margin-top:10px}
+.rc-del{background:transparent;border:none;color:var(--dim2);cursor:pointer;font-size:12px;font-family:var(--mono);transition:color .2s;white-space:nowrap;padding:2px}
+.rc-del:hover{color:var(--red)}
+.flag-badge{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--yellow);background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.2);border-radius:2px;padding:3px 8px;display:inline-block;margin-bottom:8px}
+.review-card.flagged{border-color:rgba(245,200,66,.2)}
+
+/* Review form */
+.review-form{background:var(--bg2);border:var(--border);border-radius:4px;padding:28px}
+.rf-title{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--dim);margin-bottom:20px}
+.rf-login-prompt{text-align:center;padding:32px 20px}
+.rf-login-prompt p{font-size:15px;color:var(--dim);margin-bottom:20px;font-weight:300;line-height:1.6}
+.rf-login-prompt .btn-discord{max-width:280px;margin:0 auto}
+.rf-connected-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(122,255,154,.05);border:1px solid rgba(122,255,154,.15);border-radius:4px;margin-bottom:20px}
+.rf-connected-bar img{width:28px;height:28px;border-radius:50%;border:1px solid rgba(88,101,242,.3)}
+.rf-connected-bar-name{font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:.08em}
+.rf-connected-bar-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.rf-stars{display:flex;gap:6px;margin-bottom:20px}
+.rf-star{font-size:28px;color:var(--dim2);transition:color .15s;cursor:pointer;line-height:1}
+.rf-star.on{color:var(--yellow)}
+.rf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.rf-field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim);margin-bottom:6px}
+.rf-field input,.rf-field select,.rf-field textarea{width:100%;background:var(--bg3);border:var(--border);color:var(--white);font-family:var(--sans);font-size:14px;padding:10px 14px;border-radius:3px;outline:none;resize:none}
+.rf-field input:focus,.rf-field select:focus,.rf-field textarea:focus{border-color:rgba(255,255,255,.2)}
+.rf-field select option{background:var(--bg3)}
+.rf-field input[readonly]{color:var(--dim);cursor:default}
+.reviews-empty{padding:40px;text-align:center}
+.reviews-empty p{font-family:var(--mono);font-size:12px;color:var(--dim2)}
+
+/* ═══════════════════════════════════════
+   ABOUT
+═══════════════════════════════════════ */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+@media(max-width:768px){.about-grid{grid-template-columns:1fr}}
+.about-body{font-size:16px;color:var(--dim);line-height:1.8;font-weight:300}
+.skills-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px}
+.skill-chip{font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:6px 14px;border:var(--border);color:var(--dim);border-radius:3px}
+.about-aside{border-left:var(--border);padding-left:48px}
+.aside-block{margin-bottom:40px}
+.aside-label{font-family:var(--mono);font-size:10px;color:var(--dim2);letter-spacing:.15em;margin-bottom:10px}
+.aside-val{font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--hi)}
+.aside-note{font-size:13px;color:var(--dim);margin-top:4px}
+
+/* ═══════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════ */
+.contact-wrap{border:var(--border);padding:80px 60px;text-align:center}
+.contact-title{font-size:clamp(36px,6vw,80px);font-weight:700;letter-spacing:-.04em;line-height:1;margin-bottom:24px}
+.contact-sub{font-size:16px;color:var(--dim);max-width:460px;margin:0 auto 48px;font-weight:300}
+.contact-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.contact-card{display:flex;align-items:center;gap:12px;padding:16px 24px;border:var(--border);border-radius:3px;text-decoration:none;color:var(--white);transition:all .2s;background:var(--bg2)}
+.contact-card:hover{background:var(--bg3);border-color:rgba(255,255,255,.18)}
+.cc-label{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.1em;display:block}
+.cc-val{font-size:14px;font-weight:500;display:block;margin-top:2px}
+
+/* ═══════════════════════════════════════
+   AI CHAT
+═══════════════════════════════════════ */
+#ai-chat{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#chat-bubble{width:52px;height:52px;border-radius:50%;background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 24px rgba(0,0,0,.4);transition:transform .2s;flex-shrink:0;border:none}
+#chat-bubble:hover{transform:scale(1.08)}
+#chat-bubble svg{width:22px;height:22px}
+#chat-box{width:360px;background:var(--bg2);border:var(--border);border-radius:8px;overflow:hidden;display:none;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.6)}
+#chat-box.open{display:flex}
+.chat-head{padding:16px 20px;border-bottom:var(--border);display:flex;align-items:center;justify-content:space-between}
+.chat-head-info{display:flex;align-items:center;gap:10px}
+.chat-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;animation:pulse 2s infinite}
+.chat-head-name{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--white)}
+.chat-head-sub{font-size:11px;color:var(--dim);margin-top:1px}
+.chat-close{background:transparent;border:none;color:var(--dim);cursor:pointer;font-size:16px;transition:color .2s}
+.chat-close:hover{color:var(--white)}
+.chat-msgs{height:300px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.chat-msgs::-webkit-scrollbar{width:2px}
+.msg{max-width:88%;font-size:13px;line-height:1.6;padding:10px 14px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--bg3);color:var(--white);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.user{background:var(--white);color:var(--bg);align-self:flex-end;border-bottom-right-radius:3px;font-weight:500}
+.msg.typing{display:flex;gap:4px;align-items:center;padding:12px 14px}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--dim);animation:td .9s infinite}
+.tdot:nth-child(2){animation-delay:.15s}.tdot:nth-child(3){animation-delay:.3s}
+@keyframes td{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.chat-suggestions{display:flex;gap:6px;padding:0 12px 8px;flex-wrap:wrap}
+.chat-sug{font-family:var(--mono);font-size:10px;padding:5px 10px;border:var(--border);border-radius:12px;color:var(--dim);cursor:pointer;transition:all .2s;background:transparent;white-space:nowrap}
+.chat-sug:hover{color:var(--white);border-color:rgba(255,255,255,.25)}
+.chat-footer{padding:12px;border-top:var(--border);display:flex;gap:8px}
+.chat-input{flex:1;background:var(--bg3);border:var(--border);color:var(--white);font-family:var(--sans);font-size:13px;padding:9px 12px;border-radius:4px;outline:none}
+.chat-input:focus{border-color:rgba(255,255,255,.2)}
+.chat-input::placeholder{color:var(--dim)}
+.chat-send{background:var(--white);color:var(--bg);border:none;cursor:pointer;border-radius:4px;padding:9px 14px;font-family:var(--mono);font-size:10px;transition:background .2s;flex-shrink:0}
+.chat-send:hover{background:var(--accent)}
+
+footer{border-top:var(--border);padding:28px 60px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+footer span{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.08em}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg2);border:var(--border);border-radius:4px;padding:10px 20px;font-family:var(--mono);font-size:11px;color:var(--white);letter-spacing:.08em;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.warn{color:var(--red);border-color:rgba(220,60,60,.3)}
+
+@media(max-width:768px){
+  nav{padding:0 24px}.nav-links{display:none}
+  .section{padding:80px 24px}#hero{padding:60px 24px 60px}
+  .stats-row{grid-template-columns:1fr}.svc-desc{display:none}
+  .about-aside{border-left:none;padding-left:0;border-top:var(--border);padding-top:40px}
+  .contact-wrap{padding:48px 24px}footer{padding:24px}
+  #chat-box{width:calc(100vw - 48px)}.rf-grid{grid-template-columns:1fr}
+  .auth-box{padding:32px 24px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     AUTH GATE
+═══════════════════════════════════════════ -->
+<div id="auth-gate">
+  <div class="auth-grid-bg"></div>
+  <div class="auth-glow"></div>
+  <div class="auth-box">
+    <div class="auth-logo-line">ZAYRHO7 · PORTFOLIO</div>
+
+    <!-- SCREEN 1 — Connexion -->
+    <div class="auth-screen active" id="screen-login">
+      <div class="auth-discord-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      </div>
+      <h1 class="auth-h1">Bienvenue sur<br>Zayrho7</h1>
+      <p class="auth-sub">Connecte-toi avec ton compte Discord pour accéder au portfolio et laisser des avis vérifiés.</p>
+
+      <div class="auth-error" id="login-error"></div>
+
+      <button class="btn-discord" id="btn-discord-login">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Continuer avec Discord
+      </button>
+
+      <!-- Ce qu'on accède / ce qu'on n'accède PAS -->
+      <div class="auth-perms">
+        <div class="auth-perms-title">CE QUE NOUS UTILISONS</div>
+        <div class="auth-perm-row"><span class="perm-check">✓</span><span>Ton pseudo Discord (affiché sur tes avis)</span></div>
+        <div class="auth-perm-row"><span class="perm-check">✓</span><span>Ton email Discord (pour envoyer le code de vérification uniquement)</span></div>
+        <div class="auth-perm-row"><span class="perm-cross">✗</span><span>Accès à tes serveurs, messages ou amis</span></div>
+        <div class="auth-perm-row"><span class="perm-cross">✗</span><span>Ton mot de passe Discord (jamais transmis)</span></div>
+        <div class="auth-perm-row"><span class="perm-cross">✗</span><span>Aucune action sur ton compte Discord</span></div>
+      </div>
+
+      <!-- Avertissement sécurité -->
+      <div class="auth-security">
+        <p>
+          <strong>⚠ RAPPEL SÉCURITÉ</strong><br/>
+          Ne partage jamais ton mot de passe Discord avec qui que ce soit.<br/>
+          Zayrho7 ne te demandera JAMAIS ton mot de passe, ni tes tokens.<br/>
+          Ce site utilise uniquement OAuth2 officiel Discord.
+        </p>
+      </div>
+    </div>
+
+    <!-- SCREEN 2 — Vérification code email -->
+    <div class="auth-screen" id="screen-verify">
+      <div class="verify-icon">📧</div>
+      <h1 class="auth-h1">Vérifie ton email</h1>
+      <p class="verify-email-to" id="verify-email-to">Code envoyé sur ton email Discord</p>
+      <p class="verify-meta">ENTRE LE CODE À 6 CHIFFRES · EXPIRE DANS 10 MIN</p>
+
+      <div class="auth-error" id="verify-error"></div>
+
+      <div class="code-input-wrap" id="code-inputs">
+        <input class="code-digit" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+        <input class="code-digit" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+        <input class="code-digit" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+        <input class="code-digit" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+        <input class="code-digit" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+        <input class="code-digit" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+      </div>
+
+      <div class="auth-loading" id="verify-loading" style="display:none">
+        <div class="spinner"></div>
+        <p>Vérification en cours...</p>
+      </div>
+
+      <div class="auth-security" style="margin-top:0;margin-bottom:16px">
+        <p>
+          <strong>⚠ NE PARTAGE PAS CE CODE</strong><br/>
+          Ce code est strictement personnel. Personne ne te le demandera jamais.<br/>
+          Si tu n'as pas demandé ce code, ignore-le — ton compte est en sécurité.
+        </p>
+      </div>
+
+      <button class="verify-resend" id="btn-resend" disabled>
+        Renvoyer le code (disponible dans <span id="resend-timer">60</span>s)
+      </button>
+      <button class="verify-back" id="btn-back-to-login">← Retour</button>
+    </div>
+
+    <!-- SCREEN 3 — Succès -->
+    <div class="auth-screen" id="screen-success">
+      <div class="success-icon">✓</div>
+      <img class="success-avatar" id="success-avatar" src="" alt="Avatar"/>
+      <div class="success-username" id="success-username"></div>
+      <div class="success-tag" id="success-tag"></div>
+      <p class="success-msg">
+        Connexion réussie ! Tu peux maintenant laisser des avis vérifiés sur le portfolio de Zayrho7.<br/>
+        <span style="font-size:12px;color:var(--dim2)">Ta session dure 30 jours — tu n'auras plus à te reconnecter.</span>
+      </p>
+      <button class="btn-enter" id="btn-enter-site">Accéder au portfolio →</button>
+    </div>
+
+  </div><!-- auth-box -->
+</div><!-- auth-gate -->
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     SITE PRINCIPAL
+═══════════════════════════════════════════ -->
+<nav>
+  <a class="nav-logo" href="#" id="nav-logo">ZRH7</a>
+  <ul class="nav-links">
+    <li><a href="#services" data-fr="Services" data-en="Services">Services</a></li>
+    <li><a href="#works" data-fr="Créations" data-en="Works">Créations</a></li>
+    <li><a href="#pricing" data-fr="Tarifs" data-en="Pricing">Tarifs</a></li>
+    <li><a href="#reviews" data-fr="Avis" data-en="Reviews">Avis</a></li>
+    <li><a href="#about" data-fr="À propos" data-en="About">À propos</a></li>
+    <li><a href="#contact" data-fr="Contact" data-en="Contact">Contact</a></li>
+  </ul>
+  <div class="controls">
+    <span class="fb-badge connecting" id="fb-badge"><span class="fb-dot"></span><span id="fb-txt">CONNEXION</span></span>
+    <div class="user-badge" id="nav-user-badge" style="display:none" onclick="handleLogout()">
+      <div class="user-avatar-fallback" id="nav-avatar-fallback"></div>
+      <img id="nav-avatar-img" class="user-avatar-img" src="" alt="" style="display:none"/>
+      <span class="user-name" id="nav-username"></span>
+      <span class="user-logout-hint">✕</span>
+    </div>
+    <button class="ctrl" id="btn-fr" onclick="setLang('fr')">FR</button>
+    <button class="ctrl on" id="btn-fr-on" onclick="setLang('fr')" style="display:none">FR</button>
+    <button class="ctrl on" id="btn-en" onclick="setLang('en')">EN</button>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-lines"></div>
+  <div class="hero-tag" data-fr="Roblox Builder Professionnel" data-en="Professional Roblox Builder">Roblox Builder Professionnel</div>
+  <h1 class="hero-h1">ZAYR<em>HO7</em></h1>
+  <div class="hero-bottom">
+    <p class="hero-desc" data-fr="Je conçois des maps Roblox immersives — du projet simple au monde entier. Précis, ponctuel, soigné." data-en="I design immersive Roblox maps — from simple projects to entire worlds. Precise, on time, polished.">Je conçois des maps Roblox immersives — du projet simple au monde entier. Précis, ponctuel, soigné.</p>
+    <div class="hero-cta-row">
+      <a href="#works" class="btn btn-fill" data-fr="Voir mes créations" data-en="View my work">Voir mes créations</a>
+      <a href="#contact" class="btn" data-fr="Me contacter" data-en="Contact me">Me contacter</a>
+    </div>
+  </div>
+</section>
+
+<div class="stats-row">
+  <div class="stat-cell"><div class="stat-num">50+</div><div class="stat-label" data-fr="Projets livrés" data-en="Projects delivered">Projets livrés</div></div>
+  <div class="stat-cell"><div class="stat-num">3+</div><div class="stat-label" data-fr="Années d'expérience" data-en="Years of experience">Années d'expérience</div></div>
+  <div class="stat-cell"><div class="stat-num">100%</div><div class="stat-label" data-fr="Clients satisfaits" data-en="Satisfied clients">Clients satisfaits</div></div>
+</div>
+
+<section id="services" class="section">
+  <div class="reveal"><p class="s-eyebrow" data-fr="CE QUE JE FAIS" data-en="WHAT I DO">CE QUE JE FAIS</p></div>
+  <div class="services-list reveal">
+    <div class="svc-row"><span class="svc-num">01</span><span class="svc-name" data-fr="Map personnalisée" data-en="Custom map">Map personnalisée</span><span class="svc-desc" data-fr="RP, obby, simulateur — chaque détail soigné selon ton thème." data-en="RP, obby, simulator — every detail crafted to match your theme.">RP, obby, simulateur — chaque détail soigné selon ton thème.</span><span class="svc-arr">→</span></div>
+    <div class="svc-row"><span class="svc-num">02</span><span class="svc-name" data-fr="Level design" data-en="Level design">Level design</span><span class="svc-desc" data-fr="Zones cohérentes, flux de gameplay fluide, architecture narrative." data-en="Coherent zones, smooth gameplay flow, narrative architecture.">Zones cohérentes, flux de gameplay fluide, architecture narrative.</span><span class="svc-arr">→</span></div>
+    <div class="svc-row"><span class="svc-num">03</span><span class="svc-name" data-fr="Ambiance & lore" data-en="Atmosphere & lore">Ambiance & lore</span><span class="svc-desc" data-fr="Éclairages, textures, décors — une identité visuelle forte." data-en="Lighting, textures, scenery — a strong visual identity.">Éclairages, textures, décors — une identité visuelle forte.</span><span class="svc-arr">→</span></div>
+    <div class="svc-row"><span class="svc-num">04</span><span class="svc-name" data-fr="Optimisation" data-en="Optimization">Optimisation</span><span class="svc-desc" data-fr="Maps fluides même en surcharge — perf & expérience joueur." data-en="Smooth maps even under load — peak performance & player experience.">Maps fluides même en surcharge — perf & expérience joueur.</span><span class="svc-arr">→</span></div>
+    <div class="svc-row"><span class="svc-num">05</span><span class="svc-name" data-fr="Projet studio complet" data-en="Full studio project">Projet studio complet</span><span class="svc-desc" data-fr="Monde entier, multi-zones, livraisons par étapes avec contrat." data-en="Full world, multi-zone, staged deliveries with contract.">Monde entier, multi-zones, livraisons par étapes avec contrat.</span><span class="svc-arr">→</span></div>
+  </div>
+</section>
+
+<section id="works" class="section">
+  <div class="reveal gallery-header">
+    <div>
+      <p class="s-eyebrow" data-fr="MES CRÉATIONS" data-en="MY WORK">MES CRÉATIONS</p>
+      <h2 class="s-title" data-fr="Ce que j'ai construit" data-en="What I've built">Ce que j'ai construit</h2>
+    </div>
+  </div>
+  <div class="gallery-grid reveal" id="public-gallery"><div class="gallery-empty"><p>Chargement...</p></div></div>
+  <div id="admin-panel">
+    <div class="admin-bar">
+      <div class="admin-bar-left"><div class="admin-dot"></div><span class="admin-label">MODE ADMIN — FIREBASE LIVE</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="ctrl on" onclick="openCM()">+ NOUVEAU</button>
+        <button class="ctrl" onclick="logout()">DÉCONNEXION</button>
+      </div>
+    </div>
+    <div class="admin-cards" id="admin-cards"></div>
+  </div>
+</section>
+
+<div class="cmodal" id="cm-modal">
+  <div class="cm-box">
+    <div class="cm-head"><h3 id="cm-title-label">NOUVELLE CRÉATION</h3><button class="cm-close" onclick="closeCM()">✕</button></div>
+    <div class="cm-body">
+      <div class="cm-drop" id="cm-drop" onclick="document.getElementById('cm-file').click()">
+        <img id="cm-preview" class="cm-preview"/><span class="cm-drop-icon" id="cm-icon">↑</span>
+        <p id="cm-drop-p">Glisse ton image ici</p><small id="cm-drop-s">ou clique — PNG, JPG, WEBP</small>
+      </div>
+      <input type="file" id="cm-file" accept="image/*"/>
+      <div class="cm-field"><label>NOM DU PROJET *</label><input id="cm-t" type="text" placeholder="ex: Map Roleplay Ville"/></div>
+      <div class="cm-field"><label>DESCRIPTION</label><textarea id="cm-d" rows="3" placeholder="ex: Map RP avec 3 quartiers..."></textarea></div>
+      <div class="cm-field"><label>TYPE</label><input id="cm-ty" type="text" placeholder="ex: RP / Obby / Simulateur"/></div>
+    </div>
+    <div class="cm-foot">
+      <button class="ctrl" onclick="closeCM()">Annuler</button>
+      <button class="ctrl on" id="cm-publish-btn" onclick="publishCM()">✓ PUBLIER</button>
+    </div>
+  </div>
+</div>
+
+<div id="admin-lock">
+  <div class="lock-box">
+    <h3>ACCÈS ADMIN</h3>
+    <input id="pwd-input" type="password" placeholder="••••••••" autocomplete="off"/>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="ctrl" onclick="closeLock()">Annuler</button>
+      <button class="ctrl on" onclick="tryLogin()">Entrer</button>
+    </div>
+    <div class="lock-err" id="lock-err">Mot de passe incorrect</div>
+  </div>
+</div>
+
+<section id="pricing" class="section">
+  <div class="reveal">
+    <p class="s-eyebrow" data-fr="TARIFS" data-en="PRICING">TARIFS</p>
+    <h2 class="s-title" style="margin-bottom:32px" data-fr="Investissement" data-en="Investment">Investissement</h2>
+    <div class="pricing-controls">
+      <button class="ctrl on" id="c-eur" onclick="setCur('eur')">€ EUR</button>
+      <button class="ctrl" id="c-robux" onclick="setCur('robux')">R$ Robux</button>
+    </div>
+  </div>
+  <div class="pricing-grid reveal">
+    <div class="plan"><div class="plan-name">STARTER</div><div class="plan-amount" id="pa-s"><span class="cur" id="c-s">€</span><span id="v-s">20</span></div><div class="plan-sub" data-fr="par map / projet simple" data-en="per map / simple project">par map / projet simple</div><div class="plan-sep"></div><ul class="plan-feats"><li class="yes" data-fr="1 map personnalisée" data-en="1 custom map">1 map personnalisée</li><li class="yes" data-fr="Thème au choix" data-en="Theme of your choice">Thème au choix</li><li class="yes" data-fr="2 révisions incluses" data-en="2 revisions included">2 révisions incluses</li><li class="no" data-fr="Livraison 5 jours" data-en="5-day delivery">Livraison 5 jours</li><li class="no" data-fr="Fichiers sources" data-en="Source files">Fichiers sources</li></ul><button class="plan-btn" onclick="goContact()" data-fr="COMMENCER" data-en="GET STARTED">COMMENCER</button></div>
+    <div class="plan pop"><div class="pop-badge" data-fr="POPULAIRE" data-en="POPULAR">POPULAIRE</div><div class="plan-name">PRO</div><div class="plan-amount" id="pa-p"><span class="cur" id="c-p">€</span><span id="v-p">45</span></div><div class="plan-sub" data-fr="par projet élaboré" data-en="per elaborated project">par projet élaboré</div><div class="plan-sep"></div><ul class="plan-feats"><li class="yes" data-fr="Map détaillée & optimisée" data-en="Detailed & optimized map">Map détaillée & optimisée</li><li class="yes" data-fr="Ambiance / lore inclus" data-en="Atmosphere / lore included">Ambiance / lore inclus</li><li class="yes" data-fr="4 révisions incluses" data-en="4 revisions included">4 révisions incluses</li><li class="yes" data-fr="Livraison 7 jours" data-en="7-day delivery">Livraison 7 jours</li><li class="no" data-fr="Fichiers sources" data-en="Source files">Fichiers sources</li></ul><button class="plan-btn hi" onclick="goContact()" data-fr="CHOISIR PRO" data-en="CHOOSE PRO">CHOISIR PRO</button></div>
+    <div class="plan"><div class="plan-name">ELITE</div><div class="plan-amount" id="pa-e"><span class="cur" id="c-e">€</span><span id="v-e">150</span></div><div class="plan-sub" data-fr="projet complet" data-en="complete project">projet complet</div><div class="plan-sep"></div><ul class="plan-feats"><li class="yes" data-fr="Zone / monde entier" data-en="Full zone / world">Zone / monde entier</li><li class="yes" data-fr="Level design narratif" data-en="Narrative level design">Level design narratif</li><li class="yes" data-fr="Révisions illimitées" data-en="Unlimited revisions">Révisions illimitées</li><li class="yes" data-fr="Support post-livraison" data-en="Post-delivery support">Support post-livraison</li><li class="yes" data-fr="Fichiers sources" data-en="Source files">Fichiers sources</li></ul><button class="plan-btn" onclick="goContact()" data-fr="CHOISIR ELITE" data-en="CHOOSE ELITE">CHOISIR ELITE</button></div>
+    <div class="plan"><div class="plan-name" data-fr="SUR MESURE" data-en="CUSTOM">SUR MESURE</div><div class="plan-amount custom" id="pa-c" data-fr="SUR<br>DEVIS" data-en="ON<br>QUOTE">SUR<br>DEVIS</div><div class="plan-sub" data-fr="projet unique / studio" data-en="unique project / studio">projet unique / studio</div><div class="plan-sep"></div><ul class="plan-feats"><li class="yes" data-fr="Brief personnalisé" data-en="Custom brief">Brief personnalisé</li><li class="yes" data-fr="Équipe & collaboration" data-en="Team & collaboration">Équipe & collaboration</li><li class="yes" data-fr="Livraisons par étapes" data-en="Staged deliveries">Livraisons par étapes</li><li class="yes" data-fr="Contrat professionnel" data-en="Professional contract">Contrat professionnel</li><li class="yes" data-fr="NDA possible" data-en="NDA possible">NDA possible</li></ul><button class="plan-btn" onclick="goContact()" data-fr="ME CONTACTER" data-en="CONTACT ME">ME CONTACTER</button></div>
+  </div>
+</section>
+
+<section id="reviews" class="section">
+  <div class="reveal reviews-header">
+    <div>
+      <p class="s-eyebrow" data-fr="TÉMOIGNAGES" data-en="TESTIMONIALS">TÉMOIGNAGES</p>
+      <h2 class="s-title" data-fr="Avis clients" data-en="Client reviews">Avis clients</h2>
+    </div>
+    <div class="reviews-avg">
+      <div class="reviews-avg-num" id="avg-num">—</div>
+      <div><div class="reviews-avg-stars" id="avg-stars"></div><div class="reviews-count" id="reviews-count">aucun avis</div></div>
+    </div>
+  </div>
+  <div class="reviews-grid reveal" id="reviews-grid"></div>
+  <div class="review-form reveal">
+    <div class="rf-title">LAISSER UN AVIS</div>
+    <div id="rf-not-logged" class="rf-login-prompt">
+      <p>Tu dois être connecté avec Discord pour laisser un avis vérifié.</p>
+      <button class="btn-discord" onclick="document.getElementById('auth-gate').style.display='flex';showScreen('screen-login')">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Se connecter avec Discord
+      </button>
+    </div>
+    <div id="rf-logged" style="display:none">
+      <div class="rf-connected-bar">
+        <div class="rf-connected-bar-dot"></div>
+        <img id="rf-avatar" src="" style="width:28px;height:28px;border-radius:50%;border:1px solid rgba(88,101,242,.3);display:none"/>
+        <span class="rf-connected-bar-name" id="rf-username-display"></span>
+        <span style="font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.08em;margin-left:auto">via Discord ✓</span>
+      </div>
+      <div class="rf-stars" id="rf-stars">
+        <span class="rf-star" data-v="1">★</span><span class="rf-star" data-v="2">★</span>
+        <span class="rf-star" data-v="3">★</span><span class="rf-star" data-v="4">★</span>
+        <span class="rf-star" data-v="5">★</span>
+      </div>
+      <div class="rf-grid">
+        <div class="rf-field"><label>TON PSEUDO DISCORD</label><input id="rf-name" type="text" readonly/></div>
+        <div class="rf-field">
+          <label>FORMULE UTILISÉE</label>
+          <select id="rf-plan"><option value="">Choisir...</option><option>Starter</option><option>Pro</option><option>Elite</option><option>Sur mesure</option></select>
+        </div>
+      </div>
+      <div class="rf-field" style="margin-bottom:16px"><label>TON AVIS</label><textarea id="rf-text" rows="3" placeholder="Dis ce que tu as pensé du projet..."></textarea></div>
+      <button class="ctrl on" id="submit-review-btn" onclick="submitReview()">PUBLIER MON AVIS</button>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="section">
+  <div class="about-grid reveal">
+    <div>
+      <p class="s-eyebrow" data-fr="À PROPOS" data-en="ABOUT">À PROPOS</p>
+      <h2 class="s-title" style="margin-bottom:32px">Zayrho7</h2>
+      <p class="about-body" data-fr="Builder Roblox avec plus de 3 ans d'expérience sur Roblox Studio. Je me spécialise dans les maps immersives et les environnements de jeu optimisés, pensés pour durer." data-en="Roblox builder with 3+ years on Roblox Studio. I specialize in immersive maps and optimized game environments, built to last.">Builder Roblox avec plus de 3 ans d'expérience sur Roblox Studio. Je me spécialise dans les maps immersives et les environnements de jeu optimisés, pensés pour durer.</p>
+      <p class="about-body" style="margin-top:16px" data-fr="Chaque projet est livré avec soin, dans les délais convenus. Je travaille directement avec mes clients pour capturer exactement ce qu'ils imaginent." data-en="Every project is delivered with care, on schedule. I work directly with clients to capture exactly what they envision.">Chaque projet est livré avec soin, dans les délais convenus. Je travaille directement avec mes clients pour capturer exactement ce qu'ils imaginent.</p>
+      <div class="skills-wrap"><span class="skill-chip">Roblox Studio</span><span class="skill-chip">Level Design</span><span class="skill-chip">Terrain</span><span class="skill-chip">Lighting</span><span class="skill-chip">Optimization</span><span class="skill-chip">Lore Building</span></div>
+    </div>
+    <div class="about-aside">
+      <div class="aside-block"><div class="aside-label" data-fr="STATUT" data-en="STATUS">STATUT</div><div class="aside-val" style="color:var(--green)" data-fr="Disponible" data-en="Available">Disponible</div><div class="aside-note" data-fr="Ouvert aux nouvelles commandes" data-en="Open to new orders">Ouvert aux nouvelles commandes</div></div>
+      <div class="aside-block"><div class="aside-label" data-fr="DÉLAI MOYEN" data-en="AVG DELIVERY">DÉLAI MOYEN</div><div class="aside-val" data-fr="5–7 jours" data-en="5–7 days">5–7 jours</div><div class="aside-note" data-fr="Selon la complexité" data-en="Depending on complexity">Selon la complexité</div></div>
+      <div class="aside-block"><div class="aside-label">DISCORD</div><div class="aside-val" style="font-size:18px">zayrho7</div><div class="aside-note" data-fr="Contact préféré" data-en="Preferred contact">Contact préféré</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="section" style="padding-top:0">
+  <div class="contact-wrap reveal">
+    <h2 class="contact-title" data-fr="Travaillons<br>ensemble." data-en="Let's build<br>together.">Travaillons<br>ensemble.</h2>
+    <p class="contact-sub" data-fr="Un projet en tête ? Écris-moi directement. Je réponds en moins de 24h." data-en="Have a project in mind? Write to me directly. I reply within 24h.">Un projet en tête ? Écris-moi directement. Je réponds en moins de 24h.</p>
+    <div class="contact-links">
+      <a href="https://discord.com/channels/@me" target="_blank" class="contact-card"><span style="font-size:18px">💬</span><div><span class="cc-label">DISCORD</span><span class="cc-val">zayrho7</span></div></a>
+      <a href="https://www.roblox.com/fr/users/8008700451/profile" target="_blank" class="contact-card"><span style="font-size:18px">🎮</span><div><span class="cc-label">ROBLOX</span><span class="cc-val">@Liam_Typzo</span></div></a>
+      <a href="mailto:contact@zayrho7.com" class="contact-card"><span style="font-size:18px">✉️</span><div><span class="cc-label">EMAIL</span><span class="cc-val" data-fr="Envoyer un mail" data-en="Send an email">Envoyer un mail</span></div></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>ZAYRHO7 — ROBLOX BUILDER</span>
+  <span>© 2026 — Tous droits réservés</span>
+</footer>
+
+<div id="ai-chat">
+  <div id="chat-box">
+    <div class="chat-head">
+      <div class="chat-head-info"><div class="chat-dot"></div><div><div class="chat-head-name">ZRH7 — Assistant</div><div class="chat-head-sub">Posez vos questions</div></div></div>
+      <button class="chat-close" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-msgs" id="chat-msgs"><div class="msg bot">Salut ! 👋 Je suis l'assistant de Zayrho7. Pose-moi n'importe quelle question — tarifs, délais, types de maps, contact...</div></div>
+    <div class="chat-suggestions" id="chat-sugs"></div>
+    <div class="chat-footer">
+      <input class="chat-input" id="chat-input" type="text" placeholder="Écris ta question..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+      <button class="chat-send" onclick="sendMsg()">→</button>
+    </div>
+  </div>
+  <button id="chat-bubble" onclick="toggleChat()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0c0c0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+  </button>
+</div>
+
+<script type="module">
+import { initializeApp }                                from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* ══════ CONFIG ══════ */
+const API_BASE = 'https://zayrho7-auth.vercel.app'; // ← URL Vercel (à mettre à jour après déploiement)
+const ADMIN_PWD = 'zayrho7admin';
+
+const app = initializeApp({
+  apiKey:"AIzaSyAsUif-nNAZAWis6HD6CWsvNgrSuEsFpbs",
+  authDomain:"portfoliozy.firebaseapp.com",
+  databaseURL:"https://portfoliozy-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"portfoliozy",
+  storageBucket:"portfoliozy.firebasestorage.app",
+  messagingSenderId:"359252982024",
+  appId:"1:359252982024:web:423cd036655ea9916b54bd"
+});
+const db = getDatabase(app);
+const creationsRef = ref(db,'creations');
+const reviewsRef   = ref(db,'reviews');
+
+/* ══════ STATE ══════ */
+let lang='fr', isAdmin=false, logoClicks=0, logoTimer=null;
+let pendingImg=null, editingKey=null, rfRating=0;
+let chatOpen=false, msgCount=0, lastIntent=null;
+let creationsMap={}, reviewsMap={};
+let currentUser=null;      // { discordId, username, avatar, sessionToken }
+let pendingVerifyToken=null; // token en attente de vérif code
+let resendInterval=null;
+
+/* ══════ MODERATION ══════ */
+const BAD_WORDS=['merde','connard','connasse','putain','salope','enculé','encule','pute','fdp','fils de pute','nique','niquer','ntm','bâtard','batard','fuck','shit','bitch','asshole','cunt','nigger','faggot','retard','whore','slut','rape','kys'];
+function moderateText(t){const n=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const w of BAD_WORDS){const wn=w.normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(new RegExp('\\b'+wn+'\\b','i').test(n)||wn.length>=4&&n.includes(wn))return true;}return false;}
+
+/* ══════ HELPERS ══════ */
+function fbBadge(s){const e=document.getElementById('fb-badge'),t=document.getElementById('fb-txt');e.className='fb-badge '+s;t.textContent={connecting:'CONNEXION',live:'LIVE',error:'OFFLINE'}[s]||s;}
+function toast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(type?' '+type:'');t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3200);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function stars(n,sz=16,cls='star'){let h='';for(let i=1;i<=5;i++)h+=`<span class="${cls}${i<=n?' on':''}" style="font-size:${sz}px">★</span>`;return h;}
+function avatarUrl(id,hash){return hash?`https://cdn.discordapp.com/avatars/${id}/${hash}.png?size=64`:`https://cdn.discordapp.com/embed/avatars/${Number(id)%5}.png`;}
+function getInitial(n){return n?n.charAt(0).toUpperCase():'?';}
+
+/* ══════ AUTH GATE ══════ */
+window.showScreen = id => {
+  document.querySelectorAll('.auth-screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+};
+
+// Vérifier session au chargement
+async function initAuth() {
+  // Vérifier les params URL (retour OAuth ou erreur)
+  const params = new URLSearchParams(location.search);
+  const verifyToken = params.get('verify_token');
+  const discordUser = params.get('discord_user');
+  const authError   = params.get('auth_error');
+
+  // Nettoyer l'URL
+  if (verifyToken || authError) {
+    window.history.replaceState({}, '', location.pathname);
+  }
+
+  // Session existante ?
+  const savedToken = localStorage.getItem('zrh7_session');
+  if (savedToken) {
+    try {
+      const res = await fetch(`${API_BASE}/api/discord/me`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({sessionToken: savedToken})
+      });
+      const data = await res.json();
+      if (data.valid && data.user) {
+        currentUser = {...data.user, sessionToken: savedToken};
+        hideGate();
+        updateNavUser();
+        updateReviewForm();
+        return;
+      }
+    } catch(e) {}
+    localStorage.removeItem('zrh7_session');
+  }
+
+  // Erreur OAuth retournée
+  if (authError) {
+    document.getElementById('login-error').textContent = decodeURIComponent(authError);
+    document.getElementById('login-error').classList.add('show');
+    showGate();
+    return;
+  }
+
+  // Retour de Discord avec token à vérifier
+  if (verifyToken && discordUser) {
+    pendingVerifyToken = verifyToken;
+    document.getElementById('verify-email-to').innerHTML =
+      `Code envoyé sur l'email de <strong>${esc(decodeURIComponent(discordUser))}</strong>`;
+    showGate();
+    showScreen('screen-verify');
+    startCodeInputs();
+    startResendTimer();
+    return;
+  }
+
+  // Première visite
+  showGate();
+}
+
+function showGate(){
+  const g=document.getElementById('auth-gate');
+  g.style.display='flex';g.classList.remove('out');
+}
+function hideGate(){
+  const g=document.getElementById('auth-gate');
+  g.classList.add('out');
+  setTimeout(()=>{g.style.display='none';},500);
+}
+
+// Bouton "Continuer avec Discord" → redirige vers API
+document.getElementById('btn-discord-login').addEventListener('click',()=>{
+  document.getElementById('btn-discord-login').disabled=true;
+  document.getElementById('btn-discord-login').textContent='Connexion en cours...';
+  window.location.href = `${API_BASE}/api/discord/login`;
+});
+
+// Retour depuis screen verify
+document.getElementById('btn-back-to-login').addEventListener('click',()=>{
+  pendingVerifyToken=null;
+  clearInterval(resendInterval);
+  showScreen('screen-login');
+});
+
+// Inputs code à 6 chiffres
+function startCodeInputs(){
+  const inputs=[...document.querySelectorAll('.code-digit')];
+  inputs.forEach((inp,i)=>{
+    inp.value='';inp.classList.remove('filled');
+    inp.addEventListener('input',()=>{
+      inp.value=inp.value.replace(/\D/g,'').slice(0,1);
+      if(inp.value){inp.classList.add('filled');if(i<5)inputs[i+1].focus();}
+      else inp.classList.remove('filled');
+      // Auto-submit quand 6 chiffres
+      if(inputs.every(x=>x.value))submitCode();
+    });
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Backspace'&&!inp.value&&i>0)inputs[i-1].focus();
+      if(e.key==='ArrowLeft'&&i>0)inputs[i-1].focus();
+      if(e.key==='ArrowRight'&&i<5)inputs[i+1].focus();
+    });
+    // Paste support
+    inp.addEventListener('paste',e=>{
+      e.preventDefault();
+      const txt=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+      txt.split('').forEach((c,j)=>{if(inputs[j]){inputs[j].value=c;inputs[j].classList.add('filled');}});
+      if(txt.length===6)submitCode();
+      else if(inputs[txt.length])inputs[txt.length].focus();
+    });
+  });
+  setTimeout(()=>inputs[0].focus(),100);
+}
+
+async function submitCode(){
+  if(!pendingVerifyToken)return;
+  const inputs=[...document.querySelectorAll('.code-digit')];
+  const code=inputs.map(i=>i.value).join('');
+  if(code.length!==6)return;
+
+  document.getElementById('verify-loading').style.display='flex';
+  document.getElementById('code-inputs').style.display='none';
+  document.getElementById('verify-error').classList.remove('show');
+
+  try{
+    const res=await fetch(`${API_BASE}/api/discord/verify`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({pendingToken:pendingVerifyToken,code})
+    });
+    const data=await res.json();
+
+    if(data.success&&data.user){
+      // Sauvegarder la session
+      localStorage.setItem('zrh7_session',data.sessionToken);
+      currentUser={...data.user,sessionToken:data.sessionToken};
+      clearInterval(resendInterval);
+
+      // Afficher screen succès
+      const av=avatarUrl(data.user.discordId,data.user.avatar);
+      document.getElementById('success-avatar').src=av;
+      document.getElementById('success-username').textContent=data.user.username;
+      document.getElementById('success-tag').textContent='Connecté via Discord ✓';
+      showScreen('screen-success');
+    } else {
+      document.getElementById('verify-loading').style.display='none';
+      document.getElementById('code-inputs').style.display='flex';
+      const errEl=document.getElementById('verify-error');
+      errEl.textContent=data.error||'Code incorrect.';
+      errEl.classList.add('show');
+      inputs.forEach(i=>{i.value='';i.classList.remove('filled');});
+      inputs[0].focus();
+    }
+  }catch(e){
+    document.getElementById('verify-loading').style.display='none';
+    document.getElementById('code-inputs').style.display='flex';
+    document.getElementById('verify-error').textContent='Erreur réseau. Réessaie.';
+    document.getElementById('verify-error').classList.add('show');
+  }
+}
+
+// Timer renvoi code
+function startResendTimer(){
+  let sec=60;
+  const btn=document.getElementById('btn-resend');
+  const timerEl=document.getElementById('resend-timer');
+  btn.disabled=true;
+  clearInterval(resendInterval);
+  resendInterval=setInterval(()=>{
+    sec--;timerEl.textContent=sec;
+    if(sec<=0){
+      clearInterval(resendInterval);
+      btn.disabled=false;
+      btn.textContent='Renvoyer le code';
+    }
+  },1000);
+}
+
+document.getElementById('btn-resend').addEventListener('click',()=>{
+  // Relance le flux OAuth
+  window.location.href=`${API_BASE}/api/discord/login`;
+});
+
+// Bouton "Entrer dans le site"
+document.getElementById('btn-enter-site').addEventListener('click',()=>{
+  hideGate();
+  updateNavUser();
+  updateReviewForm();
+  renderReviews();
+  toast(`Bienvenue, ${currentUser.username} ! 👋`);
+});
+
+function updateNavUser(){
+  const badge=document.getElementById('nav-user-badge');
+  if(currentUser){
+    const av=avatarUrl(currentUser.discordId,currentUser.avatar);
+    const img=document.getElementById('nav-avatar-img');
+    const fallback=document.getElementById('nav-avatar-fallback');
+    img.src=av; img.style.display='block'; fallback.style.display='none';
+    document.getElementById('nav-username').textContent=currentUser.username;
+    badge.style.display='flex';
+  } else {
+    badge.style.display='none';
+  }
+}
+
+function updateReviewForm(){
+  if(currentUser){
+    document.getElementById('rf-not-logged').style.display='none';
+    document.getElementById('rf-logged').style.display='block';
+    document.getElementById('rf-name').value=currentUser.username;
+    document.getElementById('rf-username-display').textContent=currentUser.username;
+    const rfAv=document.getElementById('rf-avatar');
+    rfAv.src=avatarUrl(currentUser.discordId,currentUser.avatar);
+    rfAv.style.display='block';
+  } else {
+    document.getElementById('rf-not-logged').style.display='block';
+    document.getElementById('rf-logged').style.display='none';
+  }
+}
+
+window.handleLogout=()=>{
+  if(!confirm('Se déconnecter ?'))return;
+  localStorage.removeItem('zrh7_session');
+  currentUser=null;
+  updateNavUser();updateReviewForm();renderReviews();
+  toast('Déconnecté');
+};
+
+/* ══════ FIREBASE ══════ */
+onValue(creationsRef,snap=>{creationsMap=snap.val()||{};fbBadge('live');renderGallery();if(isAdmin)renderAdminCards();},()=>fbBadge('error'));
+onValue(reviewsRef,snap=>{reviewsMap=snap.val()||{};renderReviews();});
+function creationsList(){return Object.entries(creationsMap).map(([k,v])=>({...v,_key:k}));}
+function reviewsList(){return Object.entries(reviewsMap).map(([k,v])=>({...v,_key:k})).sort((a,b)=>(b.ts||0)-(a.ts||0));}
+
+/* ══════ LANG ══════ */
+window.setLang=l=>{
+  lang=l;
+  document.getElementById('btn-fr').classList.toggle('on',l==='fr');
+  document.getElementById('btn-en').classList.toggle('on',l==='en');
+  document.documentElement.lang=l;
+  document.querySelectorAll('[data-fr][data-en]').forEach(el=>{const v=el.getAttribute('data-'+l);if(v===null)return;if(v.includes('<br>'))el.innerHTML=v;else el.textContent=v;});
+  renderGallery();renderReviews();
+};
+// Fix nav lang buttons
+document.getElementById('btn-fr').classList.add('on');
+document.getElementById('btn-en').classList.remove('on');
+
+/* ══════ CURRENCY ══════ */
+const PRICES={eur:{s:['€','20'],p:['€','45'],e:['€','150']},robux:{s:['R$','4 500'],p:['R$','7 500'],e:['R$','25 000']}};
+window.setCur=c=>{
+  document.getElementById('c-eur').classList.toggle('on',c==='eur');
+  document.getElementById('c-robux').classList.toggle('on',c==='robux');
+  [['s',PRICES[c].s],['p',PRICES[c].p],['e',PRICES[c].e]].forEach(([k,v])=>{
+    document.getElementById('c-'+k).textContent=v[0];document.getElementById('v-'+k).textContent=v[1];
+    const el=document.getElementById('pa-'+k);el.style.transform='scale(1.07)';el.style.color='#aaa';
+    setTimeout(()=>{el.style.transform='';el.style.color='';},280);
+  });
+};
+
+/* ══════ GALLERY ══════ */
+function renderGallery(){
+  const g=document.getElementById('public-gallery');g.innerHTML='';
+  const items=creationsList().filter(c=>c.img);
+  if(!items.length){g.innerHTML=`<div class="gallery-empty"><p>${lang==='fr'?'Bientôt disponible...':'Coming soon...'}</p></div>`;return;}
+  items.forEach(item=>{
+    const d=document.createElement('div');d.className='gitem';
+    d.innerHTML=`<img src="${item.img}" alt="${esc(item.title)}" loading="lazy"/>
+      <div class="goverlay"><div class="gov-text"><div class="gov-title">${esc(item.title)}</div>
+      ${item.desc?`<div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:4px;line-height:1.4">${esc(item.desc)}</div>`:''}
+      <div class="gov-tag" style="margin-top:6px">${esc(item.type||'Roblox Build')}</div></div></div>`;
+    g.appendChild(d);
+  });
+}
+
+/* ══════ ADMIN ══════ */
+document.getElementById('nav-logo').addEventListener('click',e=>{e.preventDefault();logoClicks++;clearTimeout(logoTimer);if(logoClicks>=2){logoClicks=0;isAdmin?logout():openLock();}else logoTimer=setTimeout(()=>{logoClicks=0;},600);});
+function openLock(){document.getElementById('admin-lock').classList.add('open');document.getElementById('lock-err').style.display='none';document.getElementById('pwd-input').value='';setTimeout(()=>document.getElementById('pwd-input').focus(),100);}
+window.closeLock=()=>{document.getElementById('admin-lock').classList.remove('open');document.getElementById('pwd-input').value='';};
+window.tryLogin=()=>{
+  if(document.getElementById('pwd-input').value===ADMIN_PWD){
+    isAdmin=true;closeLock();document.getElementById('admin-panel').style.display='block';renderAdminCards();renderReviews();toast('✓ Mode admin activé');
+  }else{document.getElementById('lock-err').style.display='block';document.getElementById('pwd-input').value='';document.getElementById('pwd-input').focus();setTimeout(()=>document.getElementById('lock-err').style.display='none',2500);}
+};
+document.getElementById('pwd-input').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin();});
+window.logout=()=>{isAdmin=false;document.getElementById('admin-panel').style.display='none';renderReviews();};
+
+function renderAdminCards(){
+  const g=document.getElementById('admin-cards');g.innerHTML='';
+  const items=creationsList();
+  if(!items.length){g.innerHTML=`<div style="grid-column:1/-1;padding:40px 0;text-align:center"><p style="font-family:var(--mono);font-size:11px;color:var(--dim2)">Aucune création</p></div>`;return;}
+  items.forEach(item=>{
+    const c=document.createElement('div');c.className='admin-card';
+    c.innerHTML=`${item.img?`<img src="${item.img}" alt="${esc(item.title)}"/>`:`<div class="admin-card-empty"><span style="font-family:var(--mono);font-size:10px;color:var(--dim2)">PAS D'IMAGE</span></div>`}
+      <div class="admin-card-body"><div class="admin-card-title">${esc(item.title||'Sans titre')}</div>${item.desc?`<div class="admin-card-desc">${esc(item.desc)}</div>`:''}</div>
+      <div class="admin-card-foot"><button class="edit-btn">✎ Modifier</button><button class="del-btn">✕ Supprimer</button></div>`;
+    c.querySelector('.edit-btn').onclick=()=>openCM(item._key);
+    c.querySelector('.del-btn').onclick=()=>deleteCreation(item._key);
+    g.appendChild(c);
+  });
+}
+async function deleteCreation(key){if(!confirm('Supprimer ?'))return;await remove(ref(db,'creations/'+key));toast('✓ Supprimé');}
+
+/* ══════ CREATION MODAL ══════ */
+window.openCM=(key=null)=>{
+  editingKey=key;pendingImg=null;
+  const isEdit=key!==null;
+  document.getElementById('cm-title-label').textContent=isEdit?'MODIFIER':'NOUVELLE CRÉATION';
+  document.getElementById('cm-publish-btn').textContent=isEdit?'✓ ENREGISTRER':'✓ PUBLIER';
+  if(isEdit&&creationsMap[key]){const item=creationsMap[key];document.getElementById('cm-t').value=item.title||'';document.getElementById('cm-d').value=item.desc||'';document.getElementById('cm-ty').value=item.type||'';if(item.img){pendingImg=item.img;const p=document.getElementById('cm-preview');p.src=item.img;p.style.display='block';document.getElementById('cm-drop').classList.add('has-file');document.getElementById('cm-icon').style.display='none';document.getElementById('cm-drop-p').textContent='Image actuelle';document.getElementById('cm-drop-s').style.display='none';}else resetDrop();}
+  else{document.getElementById('cm-t').value='';document.getElementById('cm-d').value='';document.getElementById('cm-ty').value='';resetDrop();}
+  document.getElementById('cm-file').value='';
+  document.getElementById('cm-modal').classList.add('open');
+};
+function resetDrop(){const p=document.getElementById('cm-preview');p.src='';p.style.display='none';document.getElementById('cm-drop').classList.remove('has-file');document.getElementById('cm-icon').style.display='block';document.getElementById('cm-drop-p').textContent='Glisse ton image ici';document.getElementById('cm-drop-s').style.display='block';}
+window.closeCM=()=>{document.getElementById('cm-modal').classList.remove('open');editingKey=null;};
+window.publishCM=async()=>{
+  const title=document.getElementById('cm-t').value.trim();if(!title){document.getElementById('cm-t').focus();return;}
+  const btn=document.getElementById('cm-publish-btn');btn.textContent='⏳ Envoi...';btn.disabled=true;
+  const obj={title,desc:document.getElementById('cm-d').value.trim(),type:document.getElementById('cm-ty').value.trim()||'Roblox Build',img:pendingImg||'',ts:Date.now()};
+  if(editingKey){await set(ref(db,'creations/'+editingKey),obj);toast('✓ Mis à jour !');}else{await push(creationsRef,obj);toast('✓ Publié !');}
+  btn.textContent=editingKey?'✓ ENREGISTRER':'✓ PUBLIER';btn.disabled=false;closeCM();
+};
+const cmDrop=document.getElementById('cm-drop'),cmFile=document.getElementById('cm-file');
+cmDrop.addEventListener('dragover',e=>{e.preventDefault();cmDrop.classList.add('dragover');});
+cmDrop.addEventListener('dragleave',()=>cmDrop.classList.remove('dragover'));
+cmDrop.addEventListener('drop',e=>{e.preventDefault();cmDrop.classList.remove('dragover');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))previewImg(f);});
+cmFile.addEventListener('change',function(){if(this.files[0])previewImg(this.files[0]);});
+function previewImg(file){const r=new FileReader();r.onload=e=>{pendingImg=e.target.result;const p=document.getElementById('cm-preview');p.src=pendingImg;p.style.display='block';cmDrop.classList.add('has-file');document.getElementById('cm-icon').style.display='none';document.getElementById('cm-drop-p').textContent=file.name;document.getElementById('cm-drop-s').style.display='none';};r.readAsDataURL(file);}
+document.getElementById('cm-modal').addEventListener('click',function(e){if(e.target===this)closeCM();});
+
+/* ══════ REVIEWS ══════ */
+document.querySelectorAll('.rf-star').forEach(s=>{
+  s.addEventListener('click',()=>{rfRating=+s.dataset.v;document.querySelectorAll('.rf-star').forEach((x,i)=>x.classList.toggle('on',i<rfRating));});
+  s.addEventListener('mouseenter',()=>{const v=+s.dataset.v;document.querySelectorAll('.rf-star').forEach((x,i)=>x.classList.toggle('on',i<v));});
+});
+document.getElementById('rf-stars').addEventListener('mouseleave',()=>{document.querySelectorAll('.rf-star').forEach((x,i)=>x.classList.toggle('on',i<rfRating));});
+
+window.submitReview=async()=>{
+  if(!currentUser){showGate();showScreen('screen-login');return;}
+  const text=document.getElementById('rf-text').value.trim();
+  const plan=document.getElementById('rf-plan').value;
+  if(!rfRating){toast('Choisis une note !','warn');return;}
+  if(!text||text.length<5){document.getElementById('rf-text').focus();return;}
+  if(moderateText(text)){toast('⚠ Ton avis contient du contenu inapproprié.','warn');return;}
+  const btn=document.getElementById('submit-review-btn');btn.textContent='⏳ Envoi...';btn.disabled=true;
+  await push(reviewsRef,{
+    name:currentUser.username,discordId:currentUser.discordId,
+    avatar:currentUser.avatar||null,plan,text,rating:rfRating,
+    date:new Date().toLocaleDateString('fr-FR'),ts:Date.now()
+  });
+  document.getElementById('rf-plan').value='';document.getElementById('rf-text').value='';
+  rfRating=0;document.querySelectorAll('.rf-star').forEach(s=>s.classList.remove('on'));
+  btn.textContent='PUBLIER MON AVIS';btn.disabled=false;
+  toast('✓ Avis publié !');
+};
+
+window.deleteReview=async key=>{
+  const r=reviewsMap[key];if(!r)return;
+  const isOwner=currentUser&&r.discordId===currentUser.discordId;
+  if(!isOwner&&!isAdmin){toast('Tu ne peux supprimer que tes propres avis.','warn');return;}
+  if(!confirm('Supprimer cet avis ?'))return;
+  await remove(ref(db,'reviews/'+key));toast('✓ Avis supprimé');
+};
+
+function renderReviews(){
+  const g=document.getElementById('reviews-grid');g.innerHTML='';
+  const items=reviewsList();
+  if(!items.length){
+    g.innerHTML=`<div class="reviews-empty" style="grid-column:1/-1"><p>Pas encore d'avis — sois le premier !</p></div>`;
+    document.getElementById('avg-num').textContent='—';document.getElementById('avg-stars').innerHTML='';
+    document.getElementById('reviews-count').textContent='aucun avis';return;
+  }
+  const avg=items.reduce((a,r)=>a+r.rating,0)/items.length;
+  document.getElementById('avg-num').textContent=avg.toFixed(1);
+  document.getElementById('avg-stars').innerHTML=stars(Math.round(avg));
+  document.getElementById('reviews-count').textContent=`${items.length} avis`;
+  items.forEach(r=>{
+    const isOwner=currentUser&&r.discordId===currentUser.discordId;
+    const canDel=isOwner||isAdmin;
+    const flagged=moderateText(r.text||'');
+    const av=r.discordId&&r.avatar?avatarUrl(r.discordId,r.avatar):null;
+    const card=document.createElement('div');card.className='review-card'+(flagged?' flagged':'');
+    card.innerHTML=`
+      ${isAdmin&&flagged?'<div class="flag-badge">⚠ CONTENU SIGNALÉ</div>':''}
+      <div class="rc-top">
+        <div class="rc-info">
+          ${av?`<img class="rc-avatar" src="${av}" alt=""/>`:`<div class="rc-avatar-fallback">${esc(getInitial(r.name))}</div>`}
+          <div>
+            <div class="rc-name">${esc(r.name)}</div>
+            <div class="rc-discord-badge">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+              Vérifié Discord
+            </div>
+            ${r.plan?`<div class="rc-plan">${esc(r.plan)}</div>`:''}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="rc-stars">${stars(r.rating,14,'rc-star')}</div>
+          ${canDel?`<button class="rc-del" title="Supprimer">✕</button>`:''}
+        </div>
+      </div>
+      <div class="rc-text">${flagged&&!isAdmin?'<span style="color:var(--dim2);font-style:italic;font-size:12px">[Contenu masqué]</span>':esc(r.text)}</div>
+      <div class="rc-date">${r.date||''}</div>`;
+    if(canDel)card.querySelector('.rc-del').onclick=()=>deleteReview(r._key);
+    g.appendChild(card);
+  });
+}
+
+/* ══════ AI CHAT ══════ */
+window.toggleChat=()=>{chatOpen=!chatOpen;document.getElementById('chat-box').classList.toggle('open',chatOpen);if(chatOpen)setTimeout(()=>document.getElementById('chat-input').focus(),200);};
+function addMsg(text,role){const m=document.getElementById('chat-msgs'),d=document.createElement('div');d.className='msg '+role;d.style.whiteSpace='pre-wrap';d.textContent=text;m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function showTyping(){const m=document.getElementById('chat-msgs'),d=document.createElement('div');d.className='msg bot typing';d.id='typing';d.innerHTML='<div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>';m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function hideTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+const N=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[''´`]/g,"'");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const INTENTS=[{id:'greet',p:['salut','bonjour','hello','hi','hey','coucou','yo']},{id:'price',p:['prix','tarif','coute','combien','cout','budget','formule','plan','offre','how much','cost']},{id:'starter',p:['starter','20','simple','basique']},{id:'pro',p:['pro','populaire','45']},{id:'elite',p:['elite','150','complet','premium']},{id:'custom',p:['mesure','custom','devis','studio','contrat']},{id:'robux',p:['robux','r$']},{id:'delay',p:['delai','livraison','temps','quand','jours']},{id:'contact',p:['contact','discord','commander','commande','joindre']},{id:'revision',p:['revision','modifier','retouche']},{id:'maptype',p:['map','type','genre','sorte','build']},{id:'rp',p:['rp','roleplay','ville']},{id:'obby',p:['obby','obstacle','parcours']},{id:'simul',p:['simulateur','simulator','tycoon']},{id:'optim',p:['optim','performance','lag','fps']},{id:'atmo',p:['ambiance','atmosphere','lore','lumiere']},{id:'exp',p:['experience','ans','annee','projets','clients']},{id:'avail',p:['disponible','dispo','libre']},{id:'source',p:['source','fichier','rbxl']},{id:'pay',p:['paiement','payer','paypal']},{id:'who',p:['qui est','zayrho','builder']},{id:'thanks',p:['merci','thanks','parfait','super','cool','top']},{id:'help',p:['aide','help','quoi choisir','conseil']},{id:'cheap',p:['cher','trop cher','expensive']}];
+const ANS={greet:{fr:["Salut ! 👋 Bienvenue ! Je peux t'aider sur les tarifs, délais, types de maps ou les contacts de Zayrho7 !"]},price:{fr:["Les formules 💰\n🔹 Starter — 20€ / 4 500 R$\n🔸 Pro — 45€ / 7 500 R$ ⭐\n🔶 Elite — 150€ / 25 000 R$\n🔷 Sur mesure — devis"]},starter:{fr:["Starter = 20€ ✅\n• 1 map personnalisée\n• Thème au choix\n• 2 révisions"]},pro:{fr:["Pro = 45€ ⭐ le plus populaire\n• Map détaillée & optimisée\n• Ambiance & lore\n• 4 révisions, livraison 7j"]},elite:{fr:["Elite = 150€ 🔥\n• Monde entier\n• Révisions illimitées ♾️\n• Fichiers sources"]},custom:{fr:["Sur Mesure — prix à discuter 🏢\nContacte : Discord zayrho7"]},robux:{fr:["Robux acceptés 🎮\n• Starter : 4 500 R$\n• Pro : 7 500 R$\n• Elite : 25 000 R$"]},delay:{fr:["Délais ⏱️\n• Starter → 2–4 jours\n• Pro → 5–7 jours\n• Elite → 7–14 jours"]},contact:{fr:["Contact Zayrho7 💬\n👉 Discord : zayrho7\nRéponse en moins de 24h !"]},revision:{fr:["Révisions ✏️\n• Starter : 2\n• Pro : 4\n• Elite : illimitées ♾️"]},maptype:{fr:["Types de maps 🗺️\n🏙️ RP — villes\n🏃 Obby\n🎮 Simulateur\n🌍 Monde ouvert"]},rp:{fr:["Maps RP, spécialité de Zayrho7 🏙️\nRecommandé : Pro ou Elite"]},obby:{fr:["Obbys originaux thématiques 🏃\nStarter pour basique, Pro pour élaboré !"]},simul:{fr:["Simulateurs immersifs 🎮\nPlan Pro ou Elite recommandé."]},optim:{fr:["Optimisation prioritaire ⚡\nMaps fluides même avec beaucoup de joueurs."]},atmo:{fr:["Ambiance & lore inclus dès le Pro ✨"]},exp:{fr:["Zayrho7 — 3+ ans Roblox Studio 🎖️\n50+ projets, 100% satisfaits."]},avail:{fr:["Zayrho7 est disponible ✅\nContacte-le sur Discord : zayrho7 !"]},source:{fr:["Fichiers sources :\n✅ Elite + Sur mesure\n❌ Starter + Pro"]},pay:{fr:["Paiements acceptés 💶\n• Euros (PayPal)\n• Robux in-game"]},who:{fr:["Zayrho7 — Roblox Builder pro 🎮\n3+ ans, 50+ projets."]},thanks:{fr:["Avec plaisir ! 😊 Pour commander → Discord : zayrho7","Pas de souci ! 🙌"]},help:{fr:["Je vais t'aider 🤔\nDis-moi :\n1️⃣ Type de map\n2️⃣ Budget\n3️⃣ Délai souhaité"]},cheap:{fr:["Starter à 20€ = le plus accessible 💰"]}};
+function detectIntent(msg){const m=N(msg),s={};INTENTS.forEach(i=>{let sc=0;i.p.forEach(p=>{if(m.includes(p))sc+=p.split(' ').length;});if(sc>0)s[i.id]=sc;});if(!Object.keys(s).length)return null;return Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0];}
+function getReply(msg){const intent=detectIntent(msg);if(intent&&ANS[intent]){lastIntent=intent;return pick(ANS[intent].fr);}return "Je ne suis pas sûr 😅 Essaie : 'c'est combien ?', 'quel délai ?', 'comment contacter ?'";}
+window.sendMsg=()=>{const inp=document.getElementById('chat-input'),text=inp.value.trim();if(!text)return;inp.value='';msgCount++;document.getElementById('chat-sugs').innerHTML='';addMsg(text,'user');showTyping();const r=getReply(text);setTimeout(()=>{hideTyping();addMsg(r,'bot');if(msgCount%3===0)setTimeout(renderSugs,600);},Math.min(500+r.length*7,2000));};
+function renderSugs(){const b=document.getElementById('chat-sugs');b.innerHTML='';["C'est combien ?","Quel est le délai ?","Comment contacter ?","Tu fais quoi comme maps ?"].forEach(s=>{const btn=document.createElement('button');btn.className='chat-sug';btn.textContent=s;btn.onclick=()=>{document.getElementById('chat-input').value=s;sendMsg();};b.appendChild(btn);});}
+
+/* ══════ MISC ══════ */
+window.goContact=()=>document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'});});});
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+renderSugs();
+initAuth();
+</script>
+</body>
+</html>
